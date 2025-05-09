@@ -1,6 +1,6 @@
 const OrderModel = require("../models/orderModel");
 
-const ContactModel = require("../models/ContactModel");
+const ContactModel = require("../models/contactModel");
 
 const orderController = {
     async createPurchaseOrder(req, res) {
