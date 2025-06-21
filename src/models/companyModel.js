@@ -4,12 +4,13 @@ const CompanyModel = {
   async createCompany(data) {
     const sql = `
       INSERT INTO company (
-        legalName, displayName, registrationType, registrationNo,
+        companyCode, legalName, displayName, registrationType, registrationNo,
         oldRegistrationNo, tinCode, msicCode, country, currency,
         contactNo, email, createdAt, updatedAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
     `;
     const values = [
+      data.companyCode,
       data.legalName,
       data.displayName,
       data.registrationType,
@@ -27,20 +28,26 @@ const CompanyModel = {
     return { id: result.insertId, ...data };
   },
 
-  async getCompany() {
+  async getAllCompanies() {
     const [rows] = await db.query("SELECT * FROM company");
     return rows;
   },
 
-  async updateCompany(id, data) {
+  async getCompanyByCode(companyCode) {
+    const [rows] = await db.query(`SELECT * FROM company WHERE companyCode = ?`, companyCode);
+    return rows;
+  },
+
+  async updateCompany(companyCode, data) {
     const sql = `
       UPDATE company SET 
-        legalName = ?, displayName = ?, registrationType = ?, registrationNo = ?,
+        companyCode = ?, legalName = ?, displayName = ?, registrationType = ?, registrationNo = ?,
         oldRegistrationNo = ?, tinCode = ?, msicCode = ?, country = ?, currency = ?,
         contactNo = ?, email = ?, updatedAt = NOW()
-      WHERE id = ?
+      WHERE companyCode = ?
     `;
     const values = [
+      data.companyCode,
       data.legalName,
       data.displayName,
       data.registrationType,
@@ -52,7 +59,7 @@ const CompanyModel = {
       data.currency,
       data.contactNo,
       data.email,
-      id
+      companyCode
     ];
 
     const [result] = await db.query(sql, values);

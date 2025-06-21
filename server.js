@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./src/routes/Authentication/authRoutes');
+const itemRoutes = require('./src/routes/Items/itemRoutes');
+const inventoryRoutes = require('./src/routes/Inventory/inventoryRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const warehouseRoutes = require('./src/routes/warehouseRoutes');
 const floorRoutes = require('./src/routes/floorRoutes');
@@ -20,6 +22,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/items', itemRoutes);
+app.use('/api/inventory', inventoryRoutes);
 app.use('/crud/products', productRoutes);
 app.use('/crud/warehouses', warehouseRoutes);
 app.use('/crud/floors', floorRoutes);
@@ -28,7 +32,7 @@ app.use('/crud/state', stateRoutes);
 app.use('/crud/city', cityRoutes);
 app.use('/crud/orders', orderRoutes);
 app.use('/crud/contacts', contactRoutes);
-app.use('/crud/company', companyRoutes);
+app.use('/crud/companies', companyRoutes);
 app.use('/comm', commonRoutes);
 
 const PORT = process.env.PORT || 5000;
