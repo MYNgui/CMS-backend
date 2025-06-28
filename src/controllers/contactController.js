@@ -5,8 +5,26 @@ const contactController = {
     try {
       const result = await ContactModel.createContact(req.body);
 
+      let contactPersons = req.body.contactPersons;
+
       if(req.body.contactPersons.length > 0) {
-        await ContactModel.createContactPersons(req.body.contactPersons, req.body.contactCode);
+
+        for (let idx = 0; idx < contactPersons.length; idx++) {
+          const [getLatestContactPersonCodeResult] = await ContactModel.getLatestContactPersonCode();
+        
+          let newContactPersonCode;
+          if (!getLatestContactPersonCodeResult) {
+            newContactPersonCode = "CP-00001";
+          } else {
+            let latestContactPersonCode = getLatestContactPersonCodeResult.contactPersonCode;
+            let splitted = latestContactPersonCode.split('-');
+            newContactPersonCode = 'CP-' + String(parseInt(splitted[1]) + 1).padStart(5, '0');
+          }
+        
+          contactPersons[idx].contactPersonCode = newContactPersonCode;
+        }        
+
+        await ContactModel.createContactPersons(contactPersons, req.body.contactCode);
       }
 
       res.status(201).json({ id: result.insertId, ...req.body });

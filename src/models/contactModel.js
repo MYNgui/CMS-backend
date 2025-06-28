@@ -31,9 +31,9 @@ const ContactModel = {
   async createContactPersons(contactPersons, contactCode) {
     contactPersons.forEach(async person => {
         await db.query(
-            `INSERT INTO contactperson (contactCode, contactPersonTitle, contactPersonName, contactPersonNo, email)
-            VALUES (?, ?, ?, ?, ?)`,
-            [contactCode, person.contactPersonTitle, person.contactPersonName, person.contactPersonNo, person.email]
+            `INSERT INTO contactperson (contactCode, contactPersonCode, contactPersonTitle, contactPersonName, contactPersonNo, email)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+            [contactCode, person.contactPersonCode, person.contactPersonTitle, person.contactPersonName, person.contactPersonNo, person.email]
         );
     });
 
@@ -56,6 +56,12 @@ const ContactModel = {
        LEFT JOIN contactperson cp ON c.contactCode = cp.contactCode
        GROUP BY c.id, c.contactCode`
     );
+    return rows;
+  },
+
+  async getLatestContactPersonCode() {
+    let [rows] = await db.query(`SELECT contactPersonCode FROM contactperson ORDER BY contactPersonCode DESC LIMIT 1`);
+
     return rows;
   },
 
