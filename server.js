@@ -30,7 +30,7 @@ app.use('/crud/floors', floorRoutes);
 app.use('/crud/shelves', shelfRoutes);
 app.use('/crud/state', stateRoutes);
 app.use('/crud/city', cityRoutes);
-app.use('/crud/orders', orderRoutes);
+app.use('/api/orders', orderRoutes);
 app.use('/crud/contacts', contactRoutes);
 app.use('/crud/companies', companyRoutes);
 app.use('/comm', commonRoutes);

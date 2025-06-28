@@ -27,7 +27,7 @@ const orderController = {
             await OrderModel.createOrder(order);
 
             for (let od_idx = 0; od_idx < order.orderDetail.length; od_idx++) {
-                let getLatestOrderDetailIdResult = await OrderModel.getLatestOrderDetailId(order.orderCode);
+                let getLatestOrderDetailIdResult = await OrderModel.getLatestOrderDetailId('PUR');
 
                 let newPurchaseOrderDetailCode = 'PUR00001';
 
@@ -45,26 +45,22 @@ const orderController = {
                 let order_detail = order.orderDetail[od_idx];
                 order_detail.orderCode = order.orderCode;
 
-                await OrderModel.createOrderDetail(order_detail);
-
-                for (let osd_idx = 0; osd_idx < order_detail.orderSubDetail.length; osd_idx++) {
-                    let order_sub_detail = order_detail.orderSubDetail[osd_idx];
-                    order_sub_detail.orderCode = order.orderCode;
-                    order_sub_detail.orderDetailCode = order_detail.orderDetailCode;
-
-                    await OrderModel.createOrderSubDetail(order_sub_detail);
+                if(!order_detail.isItemExists) {
+                    order_detail.itemCode = "TEMP";
                 }
 
-                // Additional to get Supplier Details
-                let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetail[od_idx].contactCode);
+                await OrderModel.createOrderDetail(order_detail);
 
-                order.orderDetail[od_idx].contactDetails = orderDetailContactDetails[0];
+                // // Additional to get Supplier Details
+                // let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetail[od_idx].contactCode);
+
+                // order.orderDetail[od_idx].contactDetails = orderDetailContactDetails[0];
             }
 
-            // Additional to get Order By Details
-            let orderByContactDetails = await ContactModel.getContactByContactCode(order.orderBy);
+            // // Additional to get Order By Details
+            // let orderByContactDetails = await ContactModel.getContactByContactCode(order.orderBy);
 
-            order.orderByContactDetails = orderByContactDetails[0];
+            // order.orderByContactDetails = orderByContactDetails[0];
 
             //console.log(order.orderDetail[0]);
             

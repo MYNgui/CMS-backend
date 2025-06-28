@@ -2,88 +2,67 @@ const { mainPool: db } = require("../../db");
 
 const OrderModel = {
     createOrder(data) {
-      const {
-        orderCode, orderType, orderBy, orderDate, status
-      } = data;
-    
       const sql = `
-        INSERT INTO CMS.order (
-        orderCode, orderType, orderBy, orderDate, status
-      ) VALUES (?, ?, ?, ?, ?)
+        INSERT INTO orders (
+        orderCode, orderType, contactCode, orderDate, deliveryDate, paymentTerms, shippingTerms, status, totalAmount,remarks
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
     
       const values = [
-        orderCode, orderType, orderBy, orderDate, status
+        data.orderCode, data.orderType, data.contactCode, data.orderDate, data.deliveryDate, data.paymentTerms, data.shippingTerms, data.status, data.totalAmount, data.remarks
       ];
     
       return db.query(sql, values);
     },
 
     createOrderDetail(data) {
-      const {
-        orderCode, orderDetailCode, contactCode, totalNetPrice, netPayment, status
-      } = data;
-    
       const sql = `
         INSERT INTO order_detail (
-          orderCode, orderDetailCode, contactCode, totalNetPrice, netPayment, status
-      ) VALUES (?, ?, ?, ?, ?, ?)
-      `;
-    
-      const values = [
-        orderCode, orderDetailCode, contactCode, totalNetPrice, netPayment, status
-      ];
-    
-      return db.query(sql, values);
-    },
-
-    createOrderSubDetail(data) {
-      const {
-        orderCode, orderDetailCode, productCode, productName, remainingStockQty, price, quantity, discount, totalPrice
-      } = data;
-    
-      const sql = `
-        INSERT INTO order_sub_detail (
-          orderCode, orderDetailCode, productCode, productName, remainingStockQty, price, quantity, discount, totalPrice
+        orderDetailCode, orderCode, itemCode, itemName, remainingStockQty, quantity, unitPrice, discount, total
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
     
       const values = [
-        orderCode, orderDetailCode, productCode, productName, remainingStockQty, price, quantity, discount, totalPrice
+        data.orderDetailCode, data.orderCode, data.itemCode, data.itemName, data.remainingStockQty, data.quantity, data.unitPrice, data.discount, data.total
       ];
     
       return db.query(sql, values);
     },
 
     getLatestOrderId(orderType) {
-      const sql = `SELECT orderCode FROM CMS.order WHERE orderType = ? ORDER BY orderCode DESC LIMIT 1`;
+      const sql = `SELECT orderCode FROM orders WHERE orderType = ? ORDER BY orderCode DESC LIMIT 1`;
 
       return db.query(sql, [orderType]);
     },
     
-    getLatestOrderDetailId(orderCode) {
-      const sql = `SELECT orderDetailCode FROM order_detail WHERE orderCode = ? ORDER BY orderDetailCode DESC LIMIT 1`;
+    getLatestOrderDetailId(orderType) {
+      const sql = `SELECT orderDetailCode FROM order_detail WHERE orderDetailCode LIKE ? ORDER BY orderDetailCode DESC LIMIT 1`;
       
-      return db.query(sql, [orderCode]);
+      return db.query(sql, [(orderType + '%')]);
     },
 
     getAllOrders(orderType) {
-      const sql = `SELECT *, DATE(orderDate) AS orderDate FROM CMS.order WHERE orderType = ?`;
+      const sql = `
+        SELECT 
+          a.*, 
+          DATE(a.orderDate) AS orderDate,
+          b.displayName
+        FROM 
+          orders a, contact b
+        WHERE
+          a.contactCode = b.contactCode 
+        AND
+          a.orderType = ?
+      `;
 
       return db.query(sql, [orderType]);
     },
 
     getAllOrderDetails(orderCode) {
-      const sql = `SELECT * FROM CMS.order_detail WHERE orderCode = ?`;
+      const sql = `SELECT * FROM order_detail WHERE orderCode = ?`;
 
       return db.query(sql, [orderCode]);
     },
-
-    getAllOrderSubDetails(orderCode, orderDetailCode) {
-      const sql = `SELECT * FROM CMS.order_sub_detail WHERE orderCode = ? AND orderDetailCode = ?`;
-
-      return db.query(sql, [orderCode, orderDetailCode]);
-    }
 
 };
 
