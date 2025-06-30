@@ -45,8 +45,8 @@ const OrderModel = {
       const sql = `
         SELECT 
           a.*, 
-          DATE(a.orderDate) AS orderDate,
-          b.displayName
+          DATE_FORMAT(a.orderDate, '%Y-%m-%d') AS orderDate,
+          DATE_FORMAT(a.deliveryDate, '%Y-%m-%d') AS deliveryDate
         FROM 
           orders a, contact b
         WHERE
@@ -58,12 +58,30 @@ const OrderModel = {
       return db.query(sql, [orderType]);
     },
 
-    getAllOrderDetails(orderCode) {
-      const sql = `SELECT * FROM order_detail WHERE orderCode = ?`;
+    getOrderDetails(orderCode) {
+      const sql = `
+        SELECT
+          od.*,
+          CASE
+            WHEN od.itemCode != 'TEMP' THEN i.itemImage
+            ELSE NULL
+          END AS itemImage,
+          CASE
+            WHEN od.itemCode != 'TEMP' THEN i.unit
+            ELSE NULL
+          END AS unit
+        FROM 
+          order_detail od
+        LEFT JOIN item i 
+          ON od.itemCode = i.itemCode 
+          AND 
+          od.itemCode != 'TEMP'
+        WHERE
+          od.orderCode = ?
+      `;
 
       return db.query(sql, [orderCode]);
     },
-
 };
 
 module.exports = OrderModel;

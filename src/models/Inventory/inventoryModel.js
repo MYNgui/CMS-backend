@@ -34,6 +34,8 @@ const inventoryModel = {
                 inventory_adjustment a, inventory_adjustment_detail b
             WHERE
                 a.adjustmentCode = b.adjustmentCode
+              AND
+                b.itemCode = ?
             ORDER BY
                 b.adjustmentCode DESC
         `;

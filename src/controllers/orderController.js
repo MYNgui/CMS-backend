@@ -147,14 +147,17 @@ const orderController = {
 
             let [items] = await OrderModel.getAllOrders(orderType);
 
-            // Additional to get Order By Details
+            // Additional to get Supplier Contact Details
             const updatedItems = await Promise.all(
                 items.map(async (item) => {
-                    let [orderByContactDetails] = await ContactModel.getContactByContactCode(item.orderBy);
+                    let [supplierContactDetails] = await ContactModel.getContactByContactCode(item.contactCode);
+
+                    let [orderDetail] = await OrderModel.getOrderDetails(item.orderCode);
 
                     return {
                         ...item,
-                        orderByContactDetails,
+                        supplierContactDetails,
+                        orderDetail,
                     };
                 })
             );
@@ -165,34 +168,6 @@ const orderController = {
         }
     },
     
-    async getAllOrderDetails(req, res) {
-        try {
-            let orderCode = req.params.orderCode;
-
-            let [items] = await OrderModel.getAllOrderDetails(orderCode);
-
-            // Get Order's Sub Details with async/await properly
-            let updatedItems = await Promise.all(
-                items.map(async (item) => {
-                    let [orderSubDetail] = await OrderModel.getAllOrderSubDetails(item.orderCode, item.orderDetailCode);
-
-                    let [contactDetails] = await ContactModel.getContactByContactCode(item.contactCode);
-
-                    return {
-                        ...item,
-                        orderSubDetail,
-                        contactDetails,
-                    };
-                })
-            );
-
-            console.log(updatedItems);
-
-            res.json(updatedItems);
-        } catch (err) {
-            res.status(400).json({ error: err.message });
-        }
-    },
 };
 
 module.exports = orderController;
