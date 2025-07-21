@@ -5,7 +5,7 @@ const emailController = require("../controllers/Common/emailController");
 const imageController = require("../controllers/imageController");
 
 // Use memory storage for email attachment (so we can use buffer directly)
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ dest: "assets/images/chunk_uploads/" });
 
 // Image routes
 router.post("/images/uploadImage", upload.single("chunk"), imageController.uploadImageChunk);
