@@ -18,15 +18,60 @@ const OrderModel = {
     createOrderDetail(data) {
       const sql = `
         INSERT INTO order_detail (
-        orderDetailCode, orderCode, itemCode, itemName, remainingStockQty, quantity, unitPrice, discount, total
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        orderDetailCode, orderCode, itemCode, itemName, description, remainingStockQty, quantity, unitPrice, discount, total
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
     
       const values = [
-        data.orderDetailCode, data.orderCode, data.itemCode, data.itemName, data.remainingStockQty, data.quantity, data.unitPrice, data.discount, data.total
+        data.orderDetailCode, data.orderCode, data.itemCode, data.itemName, data.description, data.remainingStockQty, data.quantity, data.unitPrice, data.discount, data.total
       ];
     
       return db.query(sql, values);
+    },
+
+    updateOrder(orderCode, data) {
+      const sql = `
+        UPDATE 
+          orders 
+        SET
+          contactCode = ?,
+          orderDate = ?,
+          deliveryDate = ?,
+          paymentTerms = ?,
+          shippingTerms = ?,
+          status = ?,
+          totalAmount = ?,
+          remarks = ?,
+          updatedAt = ?
+        WHERE
+          orderCode = ?
+      `;
+    
+      const values = [
+        data.contactCode, 
+        data.orderDate, 
+        data.deliveryDate, 
+        data.paymentTerms, 
+        data.shippingTerms, 
+        data.status, 
+        data.totalAmount, 
+        data.remarks, 
+        new Date().toLocaleDateString('en-CA'),
+        orderCode
+      ];
+    
+      return db.query(sql, values);
+    },
+
+    async deleteOrderDetails(orderCode) {
+      const sql = `
+        DELETE FROM
+          order_detail
+        WHERE orderCode = ?
+      `;
+
+      await db.query(sql, [orderCode]);
+      
     },
 
     getLatestOrderId(orderType) {
@@ -62,6 +107,10 @@ const OrderModel = {
       const sql = `
         SELECT
           od.*,
+          CASE 
+            WHEN od.itemCode = 'TEMP' THEN od.itemName
+            ELSE od.itemCode
+          END AS itemCode,
           CASE
             WHEN od.itemCode != 'TEMP' THEN i.itemImage
             ELSE NULL

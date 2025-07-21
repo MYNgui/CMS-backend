@@ -3,40 +3,41 @@ const bcrypt = require('bcryptjs'); // For password hashing
 const { authPool: db } = require('../../../db'); // MySQL connection
 const router = express.Router();
 const jwt = require("jsonwebtoken");
+const StatusModel = require("../../models/Common/statusModel");
 
-// Register User API
-router.post('/register', async (req, res) => {
-    try {
-        const { name, email, password } = req.body;
+// // Register User API
+// router.post('/register', async (req, res) => {
+//     try {
+//         const { name, email, password } = req.body;
 
-        // Check if user already exists
-        const [existingUser] = await db.execute('SELECT * FROM users WHERE email = ? OR name = ?', [email, name]);
-        if (existingUser.length > 0) {
-            return res.status(400).json({ message: 'User already exists' });
-        }
+//         // Check if user already exists
+//         const [existingUser] = await db.execute('SELECT * FROM users WHERE email = ? OR name = ?', [email, name]);
+//         if (existingUser.length > 0) {
+//             return res.status(400).json({ message: 'User already exists' });
+//         }
 
-        // Hash password before saving
-        const hashedPassword = await bcrypt.hash(password, 10);
+//         // Hash password before saving
+//         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Insert user into database
-        await db.execute('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [name, email, hashedPassword]);
+//         // Insert user into database
+//         await db.execute('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [name, email, hashedPassword]);
 
-        res.status(201).json({ message: 'User registered successfully' });
-    } catch (error) {
-        console.error('Register Error:', error);
-        res.status(500).json({ message: 'Internal server error' });
-    }
-});
+//         res.status(201).json({ message: 'User registered successfully' });
+//     } catch (error) {
+//         console.error('Register Error:', error);
+//         res.status(500).json({ message: 'Internal server error' });
+//     }
+// });
 
 // Login User API
 router.post('/validateLogin', async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { loginId, password } = req.body;
         
         // Check if user already exists
-        const [user] = await db.execute('SELECT * FROM users WHERE email = ?', [email]);
+        const [user] = await db.execute('SELECT * FROM users WHERE email = ? OR username = ?', [loginId, loginId]);
         if (user.length === 0) {
-            return res.status(400).json({ message: 'Login failed! Email is invalid/not found.' });
+            return res.status(400).json({ message: 'Login failed! Username or Email is invalid/not found.' });
         }
 
         // Compare password
@@ -45,9 +46,17 @@ router.post('/validateLogin', async (req, res) => {
             return res.status(400).json({ message: "Login failed! Password incorrect." });
         }
 
+        // Get additional information for User details
+        let [statusDetails] = await StatusModel.getStatusByCodeAndType(user[0].status, 'user');
+
+        let userDetails = {
+            ...user[0],
+            statusDetails,
+        }
+
         // Generate JWT Token
         const token = jwt.sign(
-            { id: user[0].id, email: user[0].email },  // Payload
+            { userDetails: userDetails, },  // Payload
                 process.env.JWT_SECRET,  // Secret key
             { expiresIn: "1h" } // Token expires in 1 hour
         );

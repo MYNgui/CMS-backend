@@ -2,6 +2,8 @@ const OrderModel = require("../models/orderModel");
 
 const ContactModel = require("../models/contactModel");
 
+const StatusModel = require('../models/Common/statusModel');
+
 const orderController = {
     async createPurchaseOrder(req, res) {
         try {
@@ -26,23 +28,11 @@ const orderController = {
 
             await OrderModel.createOrder(order);
 
-            for (let od_idx = 0; od_idx < order.orderDetail.length; od_idx++) {
-                let getLatestOrderDetailIdResult = await OrderModel.getLatestOrderDetailId('PUR');
+            for (let od_idx = 0; od_idx < order.orderDetails.length; od_idx++) {
+                
+                order.orderDetails[od_idx].orderDetailCode = await orderController.generateOrderDetailCode();
 
-                let newPurchaseOrderDetailCode = 'PUR00001';
-
-                if(getLatestOrderDetailIdResult[0].length > 0) {
-                    let latestOrderDetailId = getLatestOrderDetailIdResult[0];
-
-                    let arrOrderDetailCode = latestOrderDetailId[0].orderDetailCode.split("PUR");
-
-                    order.orderDetail[od_idx].orderDetailCode = 'PUR' + String(parseInt(arrOrderDetailCode[1]) + 1).padStart(5, '0');
-                }
-                else {
-                    order.orderDetail[od_idx].orderDetailCode = newPurchaseOrderDetailCode;
-                }
-
-                let order_detail = order.orderDetail[od_idx];
+                let order_detail = order.orderDetails[od_idx];
                 order_detail.orderCode = order.orderCode;
 
                 if(!order_detail.isItemExists) {
@@ -52,9 +42,9 @@ const orderController = {
                 await OrderModel.createOrderDetail(order_detail);
 
                 // // Additional to get Supplier Details
-                // let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetail[od_idx].contactCode);
+                // let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetails[od_idx].contactCode);
 
-                // order.orderDetail[od_idx].contactDetails = orderDetailContactDetails[0];
+                // order.orderDetails[od_idx].contactDetails = orderDetailContactDetails[0];
             }
 
             // // Additional to get Order By Details
@@ -62,7 +52,7 @@ const orderController = {
 
             // order.orderByContactDetails = orderByContactDetails[0];
 
-            //console.log(order.orderDetail[0]);
+            //console.log(order.orderDetails[0]);
             
             res.json(order);
         } catch (err) {
@@ -70,75 +60,58 @@ const orderController = {
         }
     },
 
-    async createSaleOrder(req, res) {
+    async updateOrder(req, res) {
         try {
-            let order = req.body;
+            const order = req.body;
+      
+            await OrderModel.updateOrder(req.params.orderCode, order);
 
-            const getLatestOrderIdResult = await OrderModel.getLatestOrderId('SLS');
+            await OrderModel.deleteOrderDetails(req.params.orderCode);
 
-            let newSaleOrderCode = 'SO001';
-            
-            //console.log(getLatestOrderIdResult[0].length);
+            for (let od_idx = 0; od_idx < order.orderDetails.length; od_idx++) {
+                
+                order.orderDetails[od_idx].orderDetailCode = await orderController.generateOrderDetailCode();
 
-            if(getLatestOrderIdResult[0].length > 0) {
-                let latestOrderId = getLatestOrderIdResult[0];  //[ { orderCode: 'SO001' } ]
-
-                let arrOrderCode = latestOrderId[0].orderCode.split("SO");
-
-                order.orderCode = 'SO' + String(parseInt(arrOrderCode[1]) + 1).padStart(3, '0');
-            }
-            else {
-                order.orderCode = newSaleOrderCode;
-            }
-
-            await OrderModel.createOrder(order);
-
-            for (let od_idx = 0; od_idx < order.orderDetail.length; od_idx++) {
-                let getLatestOrderDetailIdResult = await OrderModel.getLatestOrderDetailId(order.orderCode);
-
-                let newSaleOrderDetailCode = 'SLS00001';
-
-                if(getLatestOrderDetailIdResult[0].length > 0) {
-                    let latestOrderDetailId = getLatestOrderDetailIdResult[0];
-
-                    let arrOrderDetailCode = latestOrderDetailId[0].orderDetailCode.split("SLS");
-
-                    order.orderDetail[od_idx].orderDetailCode = 'SLS' + String(parseInt(arrOrderDetailCode[1]) + 1).padStart(5, '0');
-                }
-                else {
-                    order.orderDetail[od_idx].orderDetailCode = newSaleOrderDetailCode;
-                }
-
-                let order_detail = order.orderDetail[od_idx];
+                let order_detail = order.orderDetails[od_idx];
                 order_detail.orderCode = order.orderCode;
+
+                if(!order_detail.isItemExists) {
+                    order_detail.itemCode = "TEMP";
+                }
 
                 await OrderModel.createOrderDetail(order_detail);
 
-                for (let osd_idx = 0; osd_idx < order_detail.orderSubDetail.length; osd_idx++) {
-                    let order_sub_detail = order_detail.orderSubDetail[osd_idx];
-                    order_sub_detail.orderCode = order.orderCode;
-                    order_sub_detail.orderDetailCode = order_detail.orderDetailCode;
+                // // Additional to get Supplier Details
+                // let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetails[od_idx].contactCode);
 
-                    await OrderModel.createOrderSubDetail(order_sub_detail);
-                }
-
-                // Additional to get Supplier Details
-                let orderDetailContactDetails = await ContactModel.getContactByContactCode(order.orderDetail[od_idx].contactCode);
-
-                order.orderDetail[od_idx].contactDetails = orderDetailContactDetails[0];
+                // order.orderDetails[od_idx].contactDetails = orderDetailContactDetails[0];
             }
 
-            // Additional to get Order By Details
-            let orderByContactDetails = await ContactModel.getContactByContactCode(order.orderBy);
-
-            order.orderByContactDetails = orderByContactDetails[0];
-
-            //console.log(order.orderDetail[0]);
-            
             res.json(order);
-        } catch (err) {
+          } catch (err) {
             res.status(400).json({ error: err.message });
+          }
+    },
+
+    async generateOrderDetailCode() {
+        let result;
+
+        let getLatestOrderDetailIdResult = await OrderModel.getLatestOrderDetailId('PUR');
+
+        let newPurchaseOrderDetailCode = 'PUR00001';
+
+        if(getLatestOrderDetailIdResult[0].length > 0) {
+            let latestOrderDetailId = getLatestOrderDetailIdResult[0];
+
+            let arrOrderDetailCode = latestOrderDetailId[0].orderDetailCode.split("PUR");
+
+            result = 'PUR' + String(parseInt(arrOrderDetailCode[1]) + 1).padStart(5, '0');
         }
+        else {
+            result = newPurchaseOrderDetailCode;
+        }
+
+        return result;
     },
 
     async getAllOrders(req, res) {
@@ -152,12 +125,15 @@ const orderController = {
                 items.map(async (item) => {
                     let [supplierContactDetails] = await ContactModel.getContactByContactCode(item.contactCode);
 
-                    let [orderDetail] = await OrderModel.getOrderDetails(item.orderCode);
+                    let [orderDetails] = await OrderModel.getOrderDetails(item.orderCode);
+
+                    let [statusDetails] = await StatusModel.getStatusByCodeAndType(item.status, 'purchase_order');
 
                     return {
                         ...item,
                         supplierContactDetails,
-                        orderDetail,
+                        orderDetails,
+                        statusDetails,
                     };
                 })
             );

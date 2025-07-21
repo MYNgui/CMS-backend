@@ -12,6 +12,8 @@ const cityRoutes = require('./src/routes/cityRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
 const contactRoutes = require('./src/routes/contactRoutes');
 const companyRoutes = require('./src/routes/companyRoutes');
+const userRoutes = require('./src/routes/Users/userRoutes');
+const statusRoutes = require('./src/routes/Common/statusRoutes');
 const commonRoutes = require('./src/routes/commonRoutes');
 
 
@@ -32,7 +34,9 @@ app.use('/crud/state', stateRoutes);
 app.use('/crud/city', cityRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/crud/contacts', contactRoutes);
-app.use('/crud/companies', companyRoutes);
+app.use('/api/companies', companyRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/status', statusRoutes);
 app.use('/comm', commonRoutes);
 
 const PORT = process.env.PORT || 5000;
