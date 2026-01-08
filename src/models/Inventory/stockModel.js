@@ -1,14 +1,28 @@
 const { mainPool: db } = require("../../../db");
 
 const stockModel = {
-  getStockByItemCode(itemCode) {
+  async getStockByItemCode(itemCode) {
     return db.query(
       `SELECT * FROM stock WHERE itemCode = ? LIMIT 1`,
       [itemCode]
     );
   },
 
-  createStock(data) {
+  async getStockForUpdate(itemCode) {
+    return db.query(
+      `
+        SELECT id, quantity
+        FROM stock
+        WHERE itemCode = ?
+        AND status = 'ACTIVE'
+        AND quantity > 0
+        FOR UPDATE
+      `,
+      [itemCode]
+    );
+  },
+
+  async createStock(data) {
     return db.query(
       `INSERT INTO stock 
         (stockCode, itemCode, quantity, status, assignDate, createdAt)
@@ -23,21 +37,21 @@ const stockModel = {
     );
   },
 
-  increaseStock(itemCode, qty) {
+  async increaseStock(itemCode, quantity) {
     return db.query(
       `UPDATE stock 
        SET quantity = quantity + ?, updatedAt = NOW()
        WHERE itemCode = ?`,
-      [qty, itemCode]
+      [quantity, itemCode]
     );
   },
 
-  decreaseStock(itemCode, qty) {
+  async decreaseStock(itemCode, quantity) {
     return db.query(
       `UPDATE stock 
        SET quantity = quantity - ?, updatedAt = NOW()
        WHERE itemCode = ?`,
-      [qty, itemCode]
+      [quantity, itemCode]
     );
   },
 };

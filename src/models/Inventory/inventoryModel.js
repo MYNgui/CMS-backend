@@ -1,6 +1,25 @@
 const { mainPool: db } = require("../../../db");
 
 const inventoryModel = {
+    async syncInventory(itemCode) {
+      try {
+        const [[row]] = await db.query(`
+          SELECT IFNULL(SUM(quantity), 0) AS qty
+          FROM stock
+          WHERE itemCode = ? AND status = 'ACTIVE'
+        `, [itemCode]);
+      
+        await db.query(`
+          UPDATE inventory
+          SET availableStock = ?
+          WHERE itemCode = ?
+        `, [row.qty, itemCode]);
+
+        return { success: true, message: 'Sync Inventory successfully.' };
+      } catch (err) {
+        return { success: false, message: err.message };
+      }
+    },
     createInventory(data) {
         const sql = `INSERT INTO inventory 
                     (itemCode, openingStock, availableStock, reservedStock, minimumStock, reorderLevel)

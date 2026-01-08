@@ -1,9 +1,13 @@
 const ItemModel = require("../../models/Items/itemModel");
 const InventoryModel = require("../../models/Inventory/inventoryModel");
+const StockModel = require("../../models/Inventory/stockModel");
+const dayjs = require('dayjs');
 
 const itemController = {
     async createItem(req, res) {
         try {
+            let datetimeNow = dayjs(Date.now()).format('YYYYMMDDHHmmss');
+
             const data = req.body;
             data.itemImage = req.body.itemImage || null;
       
@@ -27,6 +31,18 @@ const itemController = {
             const [result] = await ItemModel.createItem(data);
 
             const [createInventoryRes] = await InventoryModel.createInventory(data);
+
+            let temp = newItemCode.split('-')[1];
+            let newStockCode = 'STK-' + temp;
+            let stockData = {
+              stockCode: newStockCode,
+              itemCode: newItemCode,
+              quantity: data.openingStock,
+              status: data.openingStock > 0 ? 'ACTIVE' : 'INACTIVE',
+              assignDate: datetimeNow,              
+            };
+
+            const [createStockRes] = await StockModel.createStock(stockData);
 
             res.status(201).json({ id: result.insertId, ...data });
           } catch (err) {

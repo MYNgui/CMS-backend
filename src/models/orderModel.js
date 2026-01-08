@@ -131,6 +131,12 @@ const OrderModel = {
 
       return db.query(sql, [orderCode]);
     },
+
+    getOrderByCode(orderCode) {
+      const sql = `SELECT * FROM orders WHERE orderCode = ?`;
+
+      return db.query(sql, [orderCode]);
+    },
 };
 
 module.exports = OrderModel;
