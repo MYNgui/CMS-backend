@@ -1,6 +1,10 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
+const sslConfig = {
+  rejectUnauthorized: false
+};
+
 const mainPool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
   user: process.env.DB_USER,
@@ -9,7 +13,8 @@ const mainPool = mysql.createPool({
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  queueLimit: 0,
+  ssl: sslConfig
 });
 
 const authPool = mysql.createPool({
@@ -20,7 +25,8 @@ const authPool = mysql.createPool({
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  queueLimit: 0,
+  ssl: sslConfig
 });
 
 console.log("✅ Connected to MySQL");
