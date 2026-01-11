@@ -1,4 +1,5 @@
 const InventoryModel = require("../../models/Inventory/inventoryModel");
+const StockModel = require("../../models/Inventory/stockModel");
 
 const inventoryController = {
 
@@ -16,9 +17,6 @@ const inventoryController = {
       const data = req.body;
       const { inventoryAdjustmentDetails, ...inventoryAdjustmentData } = data;
       const inventoryAdjustmentDetailsData = inventoryAdjustmentDetails;
-
-      console.log(inventoryAdjustmentData);
-      console.log(inventoryAdjustmentDetailsData);
 
       let [getLatestAdjustmentCodeResult] = await InventoryModel.getLatestAdjustmentCode();
 
@@ -40,12 +38,17 @@ const inventoryController = {
         detailData.adjustmentCode = newAdjustmentCode;
       });
 
+      console.log(inventoryAdjustmentData);
+      console.log(inventoryAdjustmentDetailsData);
+
       const result = await InventoryModel.createInventoryAdjustment(inventoryAdjustmentData, inventoryAdjustmentDetailsData);
 
-      if (result.success) {
-        return res.json({ message: result.message });
+      const syncResult = await StockModel.syncStock(inventoryAdjustmentDetailsData);
+
+      if (result.success && syncResult.success) {
+        return res.json({ message: result.message +  syncResult.message});
       } else {
-        return res.status(500).json({ error: result.message });
+        return res.status(500).json({ error: result.message + syncResult.message });
       }
 
     } catch (err) {
