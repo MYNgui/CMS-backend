@@ -1,4 +1,4 @@
-const { mainPool: db } = require("../../../db");
+const { mainPool: db } = require("../../db");
 
 const statusModel = {
     async getStatusByCodeAndType(statusCode, statusType) {

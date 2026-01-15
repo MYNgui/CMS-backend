@@ -1,6 +1,6 @@
-const ItemModel = require("../../models/Items/itemModel");
-const InventoryModel = require("../../models/Inventory/inventoryModel");
-const StockModel = require("../../models/Inventory/stockModel");
+const ItemModel = require("../../models/itemModel");
+const InventoryModel = require("../../models/inventoryModel");
+const StockModel = require("../../models/stockModel");
 const dayjs = require('dayjs');
 
 const itemController = {

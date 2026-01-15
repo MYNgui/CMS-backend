@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs'); // For password hashing
-const UserModel = require("../../models/Users/userModel");
-const StatusModel = require("../../models/Common/statusModel");
+const UserModel = require("../../models/userModel");
+const StatusModel = require("../../models/statusModel");
 const jwt = require("jsonwebtoken");
 
 const userController = {

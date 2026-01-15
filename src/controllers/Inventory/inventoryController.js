@@ -1,5 +1,5 @@
-const InventoryModel = require("../../models/Inventory/inventoryModel");
-const StockModel = require("../../models/Inventory/stockModel");
+const InventoryModel = require("../../models/inventoryModel");
+const StockModel = require("../../models/stockModel");
 
 const inventoryController = {
 

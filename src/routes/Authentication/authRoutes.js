@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs'); // For password hashing
 const { authPool: db } = require('../../../db'); // MySQL connection
 const router = express.Router();
 const jwt = require("jsonwebtoken");
-const StatusModel = require("../../models/Common/statusModel");
+const StatusModel = require("../../models/statusModel");
 
 // // Register User API
 // router.post('/register', async (req, res) => {

@@ -1,4 +1,4 @@
-const StatusModel = require("../../models/Common/statusModel");
+const StatusModel = require("../../models/statusModel");
 
 const statusController = {
 

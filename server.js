@@ -8,7 +8,7 @@ require('dotenv').config();
    ROUTES
 ========================= */
 const authRoutes = require('./src/routes/Authentication/authRoutes');
-const itemRoutes = require('./src/routes/Items/itemRoutes');
+const itemRoutes = require('./src/routes/Item/itemRoutes');
 const inventoryRoutes = require('./src/routes/Inventory/inventoryRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const warehouseRoutes = require('./src/routes/warehouseRoutes');
@@ -19,6 +19,8 @@ const cityRoutes = require('./src/routes/cityRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
 const purchasesRoutes = require('./src/routes/Purchases/purchasesRoutes');
 const posRoutes = require('./src/routes/Sales/POS/posRoutes');
+const invoiceRoutes = require("./src/routes/invoiceRoutes");
+const paymentRoutes = require("./src/routes/paymentRoutes");
 const contactRoutes = require('./src/routes/contactRoutes');
 const companyRoutes = require('./src/routes/companyRoutes');
 const userRoutes = require('./src/routes/Users/userRoutes');
@@ -76,6 +78,8 @@ app.use('/crud/city', cityRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/purchases', purchasesRoutes);
 app.use('/api/sales/pos', posRoutes);
+app.use("/api/invoice", invoiceRoutes);
+app.use("/api/payment", paymentRoutes);
 app.use('/crud/contacts', contactRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/users', userRoutes);

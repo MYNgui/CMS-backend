@@ -1,8 +1,8 @@
 const OrderModel = require("../../../models/orderModel");
-const StockModel = require("../../../models/Inventory/stockModel");
-const StatusModel = require('../../../models/Common/statusModel');
+const StockModel = require("../../../models/stockModel");
+const StatusModel = require('../../../models/statusModel');
 const ContactModel = require('../../../models/contactModel');
-const InventoryModel = require('../../../models/Inventory/inventoryModel');
+const InventoryModel = require('../../../models/inventoryModel');
 const { mainPool } = require("../../../../db");
 const dayjs = require('dayjs');
 

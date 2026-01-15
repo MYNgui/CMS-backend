@@ -1,6 +1,6 @@
 const OrderModel = require("../../models/orderModel");
 const ContactModel = require("../../models/contactModel");
-const StatusModel = require('../../models/Common/statusModel');
+const StatusModel = require('../../models/statusModel');
 
 const purchasesController = {
 

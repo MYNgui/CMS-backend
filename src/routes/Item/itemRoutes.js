@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const itemController = require("../../controllers/Items/itemController");
+const itemController = require("../../controllers/Item/itemController");
 
 router.post("/createItem", itemController.createItem);
 router.get("/getAllItems", itemController.getAllItems);
