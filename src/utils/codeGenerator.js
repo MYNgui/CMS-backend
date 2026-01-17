@@ -1,9 +1,9 @@
-const dayjs = require("dayjs");
+module.exports = function generateCodes (datetimeNow) {
 
-exports.generateInvoiceCode = () => {
-  return `INV-${dayjs().format("YYYYMMDD-HHmmss")}`;
-};
-
-exports.generatePaymentCode = () => {
-  return `PAY-${dayjs().format("YYYYMMDD-HHmmss")}`;
+  return {
+    invoiceCode: `INV-${datetimeNow}`,
+    paymentCode: `PAY-${datetimeNow}`,
+    salesOrderCode: `SO-${datetimeNow}`,
+    salesOrderDetailCode: `SLS-${datetimeNow}`
+  };
 };

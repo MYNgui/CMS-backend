@@ -6,6 +6,11 @@ const InventoryModel = require('../../../models/inventoryModel');
 const { mainPool } = require("../../../../db");
 const dayjs = require('dayjs');
 
+/* 🔽 NEW IMPORTS (ADDED) */
+const InvoiceModel = require("../../../models/invoiceModel");
+const PaymentModel = require("../../../models/paymentModel");
+const generateCodes = require("../../../utils/codeGenerator");
+
 const posController = {
 
   // =========================
@@ -16,12 +21,13 @@ const posController = {
 
     try {
       let order = req.body;
-      console.log(order);
-      let datetimeNow = dayjs(Date.now()).format('YYYYMMDDHHmmss');
+      let datetimeNow = dayjs(Date.now()).format('YYYYMMDD-HHmmss');
+
+      let codes = generateCodes(datetimeNow);
 
       order.orderType = 'SLS';
-      order.orderCode = `SO-${datetimeNow}`;
-      order.orderDate = datetimeNow;
+      order.orderCode = codes.salesOrderCode;
+      order.orderDate = dayjs(Date.now()).format('YYYYMMDDHHmmss');
 
       await conn.beginTransaction();
 
@@ -33,12 +39,13 @@ const posController = {
 
         const order_detail = order.orderDetails[od_idx];
 
-        order_detail.orderDetailCode =  `SLS-${datetimeNow}`;
+        order_detail.orderDetailCode = codes.salesOrderDetailCode;
         order_detail.orderCode = order.orderCode;
         order_detail.discount = 0;
 
         // 🔒 Lock stock row
-        const [stocks] = await StockModel.getStockForUpdate(order_detail.itemCode);
+        const [stocks] =
+          await StockModel.getStockForUpdate(order_detail.itemCode);
 
         if (!stocks.length) {
           throw new Error(`Stock not found for item ${order_detail.itemCode}`);
@@ -52,7 +59,10 @@ const posController = {
           stocks[0].quantity - order_detail.quantity;
 
         // 3️⃣ Update stock
-        await StockModel.decreaseStock(order_detail.itemCode, order_detail.quantity);
+        await StockModel.decreaseStock(
+          order_detail.itemCode,
+          order_detail.quantity
+        );
 
         order_detail.remainingStockQty = remainingQty;
 
@@ -62,8 +72,51 @@ const posController = {
         await InventoryModel.syncInventory(order_detail.itemCode);
       }
 
+      /* =====================================================
+         🧾 NEW: CREATE INVOICE (PHASE 1 INTERNAL E-INVOICE)
+         ===================================================== */
+
+      const invoiceCode = codes.invoiceCode;
+
+      await InvoiceModel.createInvoice({
+        invoiceCode,
+        orderCode: order.orderCode,
+        subtotal: order.totalAmount,
+        taxAmount: 0,
+        totalAmount: order.totalAmount,
+        currency: "MYR",
+        invoiceStatus: "ISSUED",
+        customerSnapshot: {
+          contactCode: order.contactCode || 'WALKIN'
+        },
+        createdBy: order.createdBy || 'SYSTEM'
+      });
+
+      /* =====================================================
+         💳 NEW: CREATE PAYMENT (AUTO PAID FOR POS)
+         ===================================================== */
+
+      await PaymentModel.createPayment({
+        paymentCode: codes.paymentCode,
+        invoiceCode,
+        paymentAmount: order.totalAmount,
+        paymentMethod: order.paymentMethod || 'CASH',
+        paymentStatus: 'SUCCESS',
+        referenceNo: order.orderCode,
+        notes: order.remarks || null
+      });
+
+      // 🔄 Update invoice status → PAID
+      await InvoiceModel.updateInvoiceStatus(invoiceCode, 'PAID');
+
+      /* ===================================================== */
+
       await conn.commit();
-      res.json(order);
+
+      res.json({
+        ...order,
+        invoiceCode
+      });
 
     } catch (err) {
       await conn.rollback();
@@ -110,7 +163,7 @@ const posController = {
   },
 
   // =========================
-  // POS Receipt  
+  // POS Receipt
   // =========================
   async getReceipt(req, res) {
     try {
@@ -125,9 +178,10 @@ const posController = {
       const [orderDetails] =
         await OrderModel.getOrderDetails(orderCode);
 
-      // WALK-IN customer
       const [customer] =
-        await ContactModel.getContactByContactCode(order.contactCode || 'WALKIN');
+        await ContactModel.getContactByContactCode(
+          order.contactCode || 'WALKIN'
+        );
 
       const receipt = {
         shop: {
@@ -149,7 +203,7 @@ const posController = {
         })),
         totals: {
           subtotal: Number(order.totalAmount),
-          paid: Number(order.totalAmount),   // extend later
+          paid: Number(order.totalAmount),
           change: 0,
         },
         footer: "THANK YOU!",

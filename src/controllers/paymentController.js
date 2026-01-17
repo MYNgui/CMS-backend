@@ -1,13 +1,16 @@
 const PaymentModel = require("../models/paymentModel");
 const InvoiceModel = require("../models/invoiceModel");
-const { generatePaymentCode } = require("../utils/codeGenerator");
+const generateCodes = require("../utils/codeGenerator");
 
 const paymentController = {
 
   async createPayment(req, res) {
     try {
+      let datetimeNow = dayjs(Date.now()).format('YYYYMMDD-HHmmss');
+      let codes = generateCodes(datetimeNow);
+
       const paymentData = {
-        paymentCode: generatePaymentCode(),
+        paymentCode: codes.paymentCode,
         invoiceCode: req.body.invoiceCode,
         paymentAmount: req.body.paymentAmount,
         paymentMethod: req.body.paymentMethod,
@@ -38,6 +41,13 @@ const paymentController = {
     } catch (err) {
       res.status(400).json({ error: err.message });
     }
+  },
+
+  async getPaymentsByInvoice(req, res) {
+    const rows = await PaymentModel.getPaymentsByInvoice(
+      req.params.invoiceCode
+    );
+    res.json(rows);
   }
 };
 
